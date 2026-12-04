@@ -66,6 +66,25 @@ if(dd.IsBot()) {
 
 ```
 
+AI bot detection (`IsBot()` is unchanged and also returns `true` for AI bots):
+```csharp
+dd.Parse();
+
+if (dd.IsAiBot())
+{
+	// ai_training, ai_search, ai_user or ai_other (see AiBotCategory)
+	string category = dd.GetAiBotCategory();
+}
+```
+| Category | bots.yml category | Examples |
+| --- | --- | --- |
+| `ai_training` | AI Data Scraper | GPTBot, ClaudeBot |
+| `ai_search` | AI Search Crawler | OAI-SearchBot, PerplexityBot |
+| `ai_user` | AI Assistant, AI Agent | ChatGPT-User, Claude-User |
+| `ai_other` | other `AI *` categories | |
+
+Detection is based on the user agent only and does not verify the bot's identity. It needs bot details, so it does not work after `DiscardBotInformation()`.
+
 Methods check device type:
 ```csharp
 dd.IsSmartphone();
