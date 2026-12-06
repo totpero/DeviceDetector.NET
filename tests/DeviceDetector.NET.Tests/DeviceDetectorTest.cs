@@ -764,6 +764,62 @@ public class DeviceDetectorTest
 
     }
 
+    [Theory]
+    [InlineData("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot", AiBotCategory.Training)]
+    [InlineData("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; +claudebot@anthropic.com)", AiBotCategory.Training)]
+    [InlineData("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.3; +https://openai.com/searchbot", AiBotCategory.Search)]
+    [InlineData("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)", AiBotCategory.Search)]
+    [InlineData("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot", AiBotCategory.User)]
+    [InlineData("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)", AiBotCategory.User)]
+    public void TestAiBotDetection(string userAgent, string expectedCategory)
+    {
+        var dd = new DeviceDetector(userAgent);
+        dd.Parse();
+
+        dd.IsBot().ShouldBeTrue();
+        dd.IsAiBot().ShouldBeTrue();
+        dd.GetAiBotCategory().ShouldBe(expectedCategory);
+    }
+
+    [Theory]
+    [InlineData("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", true)]
+    [InlineData("Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)", true)]
+    [InlineData("Mozilla/5.0 (compatible; UptimeRobot/2.0; http://www.uptimerobot.com/)", true)]
+    [InlineData("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36", false)]
+    [InlineData("totally-unknown-agent/1.0", false)]
+    public void TestAiBotDetectionIgnoresNonAiBots(string userAgent, bool isBot)
+    {
+        var dd = new DeviceDetector(userAgent);
+        dd.Parse();
+
+        dd.IsBot().ShouldBe(isBot);
+        dd.IsAiBot().ShouldBeFalse();
+        dd.GetAiBotCategory().ShouldBeNull();
+    }
+
+    [Fact]
+    public void TestAiBotCategoryRequiresParse()
+    {
+        var dd = new DeviceDetector("GPTBot");
+
+        Should.Throw<AccessViolationException>(() => dd.IsAiBot());
+    }
+
+    [Theory]
+    [InlineData("AI Data Scraper", AiBotCategory.Training)]
+    [InlineData("AI Search Crawler", AiBotCategory.Search)]
+    [InlineData("AI Assistant", AiBotCategory.User)]
+    [InlineData("AI Agent", AiBotCategory.User)]
+    [InlineData("AI Something New", AiBotCategory.Other)]
+    [InlineData("Crawler", null)]
+    [InlineData("Search bot", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void TestAiBotCategoryMapping(string botCategory, string expected)
+    {
+        AiBotCategory.FromBotCategory(botCategory).ShouldBe(expected);
+    }
+
     [Fact]
     public void TestParseBotWithClientHints()
     {

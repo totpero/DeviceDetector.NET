@@ -256,6 +256,30 @@ namespace DeviceDetectorNET
         }
 
         /// <summary>
+        /// Returns true if the parsed UA was identified as a known AI-related bot.
+        /// Requires bot details, so it returns false after <see cref="DiscardBotInformation"/>.
+        /// The result is based on the user agent only and does not verify the bot's identity.
+        /// </summary>
+        /// <returns></returns>
+        public bool IsAiBot()
+        {
+            return GetAiBotCategory() != null;
+        }
+
+        /// <summary>
+        /// Returns the AI bot category (see <see cref="AiBotCategory"/>) of the parsed UA,
+        /// or null if it is not a known AI-related bot.
+        /// </summary>
+        /// <returns></returns>
+        public string GetAiBotCategory()
+        {
+            if (!IsParsed())
+                throw new AccessViolationException("You need to call Parse method before use GetAiBotCategory method.");
+
+            return bot.Success ? AiBotCategory.FromBotCategory(bot.Match?.Category) : null;
+        }
+
+        /// <summary>
         /// Returns if the parsed UA was identified as a Device Console
         /// @see consoles.yml for a list of detected consoles
         /// </summary>
